@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>UUM SpotFix Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="refresh" content="30">
+    <style>
+        /* --- UUM BRANDING --- */
+        :root {
+            --uum-blue: #192a56;
+            --uum-gold: #f1c40f;
+            --fresh-green: #27ae60;
+            --alert-red: #e74c3c;
+            --urgent-orange: #e67e22;
+            --soft-bg: #f0f4f8;
+            --text-dark: #2d3436;
+        }
+
+        body { 
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+            background: var(--soft-bg); 
+            margin: 0; padding: 0; 
+            color: var(--text-dark);
+        }
+
+        /* --- NAVIGATION --- */
+        .navbar {
+            background: rgba(255, 255, 255, 0.98);
+            padding: 15px 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 100;
+        }
+        .brand {
+            font-size: 22px; font-weight: 800; color: var(--uum-blue);
+            display: flex; align-items: center; gap: 12px;
+        }
+        .nav-buttons { display: flex; gap: 15px; }
+        .btn {
+            text-decoration: none; padding: 10px 20px; border-radius: 50px;
+            font-weight: 600; font-size: 14px;
+            transition: transform 0.2s; border: 2px solid transparent;
+        }
+        .btn:hover { transform: translateY(-2px); }
+        .btn-report { background: white; color: var(--alert-red); border-color: var(--alert-red); }
+        .btn-staff { background: var(--uum-blue); color: white; }
+
+        /* --- HERO --- */
+        .hero {
+            background: linear-gradient(135deg, var(--uum-blue) 0%, #2c3e50 100%);
+            color: white; padding: 40px 20px; text-align: center;
+        }
+        .hero h1 { margin: 0; font-size: 28px; }
+        .hero p { opacity: 0.8; margin-top: 10px; font-style: italic; }
+
+        /* --- LAYOUT --- */
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px 60px; }
+        
+        .section-header {
+            display: flex; align-items: center; gap: 10px;
+            margin: 40px 0 25px; border-bottom: 2px solid #dfe6e9; padding-bottom: 10px;
+        }
+        .section-header h2 { font-size: 20px; color: var(--uum-blue); margin: 0; text-transform: uppercase; }
+        .icon-circle {
+            width: 35px; height: 35px; background: white; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1); font-size: 18px;
+        }
+
+        .grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 30px;
+        }
+
+        /* --- STANDARD CARD --- */
+        .card {
+            background: white; border-radius: 16px; overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.04); transition: transform 0.3s;
+            position: relative;
+        }
+        .card:hover { transform: translateY(-5px); }
+        .card-img { width: 100%; height: 200px; object-fit: cover; }
+        .card-body { padding: 20px; }
+        
+        /* --- BEFORE & AFTER CARD --- */
+        .comparison-card {
+            grid-column: span 1; 
+            background: white; border-radius: 16px; overflow: hidden;
+            box-shadow: 0 10px 30px rgba(25, 42, 86, 0.1);
+            border: 1px solid #e1e8ef;
+        }
+        .comp-header {
+            background: var(--uum-blue); color: white;
+            padding: 10px 15px; font-size: 13px; font-weight: 700;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .comp-images { display: flex; height: 180px; position: relative; }
+        .comp-img { width: 50%; object-fit: cover; border-bottom: 3px solid white; }
+        .comp-arrow {
+            position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+            background: white; width: 40px; height: 40px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); z-index: 10;
+            color: var(--uum-blue);
+        }
+        .comp-labels {
+            display: flex; justify-content: space-between; padding: 5px 15px;
+            font-size: 11px; font-weight: 800; text-transform: uppercase; color: #b2bec3;
+        }
+        .comp-body { padding: 15px; }
+        
+        /* --- BADGES --- */
+        .badge {
+            padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; color: white;
+            text-transform: uppercase; display: inline-block;
+        }
+        .bg-red { background: var(--alert-red); }
+        .bg-green { background: var(--fresh-green); }
+        
+        /* NEW: Priority Badges */
+        .prio-badge {
+            font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 4px;
+            text-transform: uppercase; display: inline-block; margin-bottom: 8px;
+        }
+        .prio-high { color: var(--alert-red); border: 1px solid var(--alert-red); background: #fff0f0; }
+        .prio-med { color: var(--urgent-orange); border: 1px solid var(--urgent-orange); background: #fff8f0; }
+        .prio-low { color: var(--fresh-green); border: 1px solid var(--fresh-green); background: #f0fff4; }
+
+        /* MOBILE FIX */
+        @media (max-width: 768px) {
+            .navbar { flex-direction: column; gap: 15px; } 
+            .grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="brand">
+        <span>🔍🧹</span> UUM SpotFix
+    </div>
+    <div class="nav-buttons">
+        <a href="user_form.html" class="btn btn-report">📢 Report</a>
+        <a href="cleaner_form.html" class="btn btn-staff">👤 Staff</a>
+    </div>
+</nav>
+
+<div class="hero">
+    <h1>Campus Cleaning Tracker 🧹</h1>
+    <p>"Spot a mess? Fix it with UUM SpotFix!"</p>
+</div>
+
+<div class="container">
+
+    <div class="section-header">
+        <div class="icon-circle" style="color:var(--uum-blue);">📸</div>
+        <h2>Status</h2>
+    </div>
+    <div id="comparison-grid" class="grid">
+        <p style="color:#b2bec3; padding:20px;">Loading transformations...</p>
+    </div>
+
+    <div class="section-header">
+        <div class="icon-circle" style="color:var(--alert-red);">📢</div>
+        <h2>Pending Reports (Live)</h2>
+    </div>
+    <div id="report-grid" class="grid"></div>
+
+</div>
+
+<script>
+    // Helper: Location Icons
+    function getLocationIcon(name) {
+        const lower = name.toLowerCase();
+        if (lower.includes('toilet')) return '🚻';
+        if (lower.includes('surau')) return '🕌';
+        if (lower.includes('cafe')) return '🍴';
+        return '📍';
+    }
+
+    // Helper: Priority Badge Logic
+    function getPriorityBadge(level) {
+        if (!level) return '<span class="prio-badge prio-med">🟡 MEDIUM</span>'; // Default
+        if (level === 'High') return '<span class="prio-badge prio-high">🔥 HIGH PRIORITY</span>';
+        if (level === 'Medium') return '<span class="prio-badge prio-med">🟡 MEDIUM</span>';
+        return '<span class="prio-badge prio-low">🟢 LOW</span>';
+    }
+
+    async function loadDashboard() {
+        try {
+            // 1. Fetch Data
+            const [resReports, resCleaning] = await Promise.all([
+                fetch('/api/dashboard/reports').then(r => r.json()),
+                fetch('/api/dashboard/cleaning').then(r => r.json())
+            ]);
+
+            const comparisonHTML = [];
+            const pendingHTML = [];
+            const usedReports = new Set(); 
+
+            // 2. Logic: Match Cleaning (After) with Reports (Before)
+            resCleaning.forEach(cleanTask => {
+                const matchingReport = resReports.find(r => 
+                    r.location === cleanTask.location && 
+                    !usedReports.has(r.ticket_id)
+                );
+
+                if (matchingReport) {
+                    // Match found -> Create Comparison Card
+                    usedReports.add(matchingReport.ticket_id);
+                    
+                    comparisonHTML.push(`
+                        <div class="comparison-card">
+                            <div class="comp-header">
+                                <span>${getLocationIcon(cleanTask.location)} ${cleanTask.location}</span>
+                                <span class="badge bg-green">RESOLVED</span>
+                            </div>
+                            <div class="comp-images">
+                                <img src="/${matchingReport.photo_path}" class="comp-img" style="filter: grayscale(40%);">
+                                <div class="comp-arrow">➜</div>
+                                <img src="/${cleanTask.photo_path}" class="comp-img">
+                            </div>
+                            <div class="comp-labels">
+                                <span style="color:var(--alert-red)">Before (Reported)</span>
+                                <span style="color:var(--fresh-green)">After (Fixed by ${cleanTask.cleaner_name})</span>
+                            </div>
+                            <div class="comp-body">
+                                <p style="font-size:14px; margin:0; color:#2d3436;">
+                                    <strong>Issue:</strong> ${matchingReport.issue_type}
+                                </p>
+                                <p style="font-size:12px; color:#636e72; margin-top:5px;">
+                                    Fixed on ${new Date(cleanTask.created_at).toLocaleDateString()}
+                                </p>
+                            </div>
+                        </div>
+                    `);
+                } 
+            });
+
+            // 3. Process Remaining (Pending) Reports
+            resReports.forEach(r => {
+                if (!usedReports.has(r.ticket_id)) {
+                    // Determine Priority Badge
+                    const badge = getPriorityBadge(r.priority);
+
+                    pendingHTML.push(`
+                        <div class="card">
+                            <img src="/${r.photo_path}" class="card-img" onerror="this.src='https://via.placeholder.com/400?text=No+Image'">
+                            <div class="card-body">
+                                <div style="display:flex; justify-content:space-between; align-items:start;">
+                                    ${badge} <span class="badge bg-red">PENDING</span>
+                                </div>
+                                <h3 style="margin:5px 0; font-size:18px;">${getLocationIcon(r.location)} ${r.location}</h3>
+                                <p style="font-size:13px; color:#b2bec3; margin-bottom:10px;">#${r.ticket_id}</p>
+                                <p style="color:#636e72; font-size:14px;">
+                                    <strong>${r.issue_type}</strong><br>
+                                    ${r.description || 'No description provided.'}
+                                </p>
+                            </div>
+                        </div>
+                    `);
+                }
+            });
+
+            // 4. Render to Screen
+            document.getElementById('comparison-grid').innerHTML = comparisonHTML.length ? comparisonHTML.join('') : '<p style="padding:20px; color:#999;">No transformations yet.</p>';
+            document.getElementById('report-grid').innerHTML = pendingHTML.length ? pendingHTML.join('') : '<p style="padding:20px; color:#999;">✅ No pending issues!</p>';
+
+        } catch (err) {
+            console.error("Dashboard Error:", err);
+        }
+    }
+
+    loadDashboard();
+    setInterval(loadDashboard, 30000); // Auto-refresh every 30s
+</script>
+
+</body>
+</html>

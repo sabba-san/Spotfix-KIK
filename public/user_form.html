@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Report Issue | UUM SpotFix</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<style>
+    :root {
+        --uum-blue: #192a56;
+        --uum-gold: #f1c40f;
+        --fresh-green: #27ae60;
+        --soft-bg: #f4f6f9;
+    }
+    body { font-family: 'Segoe UI', sans-serif; background: var(--soft-bg); margin: 0; padding: 20px; color: #333; }
+    
+    .brand-header { text-align: center; margin-bottom: 25px; }
+    .logo-icon { font-size: 40px; display: inline-block; background: white; width: 70px; height: 70px; line-height: 70px; border-radius: 50%; box-shadow: 0 4px 10px rgba(0,0,0,0.1); margin-bottom: 10px; }
+    h2 { color: var(--uum-blue); margin: 0; font-size: 22px; font-weight: 700; }
+    
+    /* UPDATED: Tagline from PDF */
+    p.tagline { color: #7f8c8d; font-size: 14px; margin-top: 5px; font-style: italic; }
+
+    .container { max-width: 450px; margin: auto; background: white; padding: 30px 25px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+
+    label { font-weight: 600; color: var(--uum-blue); display: block; margin-top: 20px; margin-bottom: 8px; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; }
+    
+    select, textarea, input[type="file"] { width: 100%; padding: 14px; border-radius: 12px; border: 2px solid #eef2f7; background: #fdfdfd; font-size: 16px; box-sizing: border-box; transition: all 0.3s; }
+    select:focus, textarea:focus { border-color: var(--uum-blue); outline: none; background: white; }
+
+    button { width: 100%; padding: 16px; background: var(--uum-blue); color: white; border: none; border-radius: 12px; font-size: 18px; font-weight: bold; cursor: pointer; margin-top: 30px; box-shadow: 0 4px 10px rgba(25, 42, 86, 0.2); transition: transform 0.2s; }
+    button:active { transform: scale(0.98); }
+    button:disabled { background: #b2bec3; box-shadow: none; }
+
+    #preview { width: 100%; height: 200px; object-fit: cover; margin-top: 15px; border-radius: 12px; display: none; border: 2px dashed #cbd5e0; }
+
+    .ticket-box { display: none; background: #e8f5e9; border: 2px solid var(--fresh-green); padding: 30px; border-radius: 15px; text-align: center; margin-top: 20px; }
+    .ticket-id { font-size: 32px; font-weight: 800; color: var(--fresh-green); display: block; margin: 15px 0; letter-spacing: 1px; }
+</style>
+</head>
+<body>
+
+<div class="brand-header">
+    <div class="logo-icon">🔍🧹</div>
+    <h2>UUM SpotFix</h2>
+    <p class="tagline">"Spot a mess? Fix it with UUM SpotFix!"</p>
+</div>
+
+<div class="container">
+    
+    <form id="complaintForm">
+        
+        <label>📍 Where is the issue?</label>
+        <select name="location" required>
+            <option value="">Select Location...</option>
+            <option value="Block A - Level 1">🏫 Block A – Level 1</option>
+            <option value="Block A - Level 2">🏫 Block A – Level 2</option>
+            <option value="Block B - Lobby">🏛️ Block B – Lobby</option>
+            <option value="Surau">🕌 Surau</option>
+            <option value="Toilet - Male">🚹 Toilet – Male</option>
+            <option value="Toilet - Female">🚺 Toilet – Female</option>
+            <option value="Cafeteria">🍴 Cafeteria</option>
+        </select>
+
+        <label>⚠️ What is the problem?</label>
+        <select name="issue_type" required>
+            <option value="Litter">🗑️ Rubbish / Litter</option>
+            <option value="Spill">💧 Liquid Spill</option>
+            <option value="Smell">🤢 Bad Odor</option>
+            <option value="Damage">🛠️ Broken Facility</option>
+            <option value="Full Bin">🚮 Bin Overflowing</option>
+        </select>
+
+        <label>🔥 Urgency Level</label>
+        <select name="priority" required>
+            <option value="Low">🟢 Low (Can wait)</option>
+            <option value="Medium" selected>🟡 Medium (Standard)</option>
+            <option value="High">🔴 High (Safety Hazard/Urgent)</option>
+        </select>
+
+        <label>📝 Details (Optional)</label>
+        <textarea name="description" rows="3" placeholder="E.g., Spilled coffee near the stairs..."></textarea>
+
+        <label>📷 Snap a Photo</label>
+        <input type="file" name="photo" accept="image/*" capture="environment" required onchange="previewImage(event)">
+        <img id="preview" alt="Image Preview">
+
+        <input type="hidden" name="latitude" id="latitude">
+        <input type="hidden" name="longitude" id="longitude">
+
+        <p id="gpsStatus" style="font-size:13px; color:#7f8c8d; text-align:center; margin-top:15px;">📍 Waiting for location...</p>
+
+        <button type="submit" id="submitBtn" disabled>🚀 Submit Report</button>
+    </form>
+
+    <div id="successArea" class="ticket-box">
+        <div style="font-size:50px;">✅</div>
+        <h3 style="color:#2d3436; margin:10px 0;">Report Received!</h3>
+        <p style="color:#636e72;">Our cleaning team has been notified.</p>
+        <p style="font-size:12px; text-transform:uppercase; color:#b2bec3;">Your Ticket ID</p>
+        <span class="ticket-id" id="displayTicket"></span>
+        <button onclick="location.reload()" style="background:white; color:var(--fresh-green); border:2px solid var(--fresh-green); box-shadow:none;">Report Another</button>
+    </div>
+</div>
+
+<script>
+    function previewImage(event) {
+        const img = document.getElementById('preview');
+        img.src = URL.createObjectURL(event.target.files[0]);
+        img.style.display = 'block';
+    }
+
+    navigator.geolocation.getCurrentPosition(
+        pos => {
+            document.getElementById('latitude').value = pos.coords.latitude;
+            document.getElementById('longitude').value = pos.coords.longitude;
+            document.getElementById('gpsStatus').innerHTML = "📍 <span style='color:green'>Location Locked</span>";
+            document.getElementById('submitBtn').disabled = false;
+        },
+        err => { document.getElementById('gpsStatus').innerText = "⚠ Please enable GPS to submit."; }
+    );
+
+    document.getElementById('complaintForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const btn = document.getElementById('submitBtn');
+        btn.innerHTML = "⏳ Sending...";
+        btn.disabled = true;
+        btn.style.opacity = "0.7";
+
+        const formData = new FormData(this);
+
+        fetch("/api/report", { method: "POST", body: formData })
+        .then(res => res.json())
+        .then(data => {
+            if(data.status === "success") {
+                document.getElementById('complaintForm').style.display = 'none';
+                document.getElementById('successArea').style.display = 'block';
+                document.getElementById('displayTicket').innerText = data.ticket_id;
+            } else {
+                alert("Error: " + data.message);
+                btn.disabled = false;
+                btn.innerHTML = "🚀 Submit Report";
+            }
+        });
+    });
+</script>
+</body>
+</html>
